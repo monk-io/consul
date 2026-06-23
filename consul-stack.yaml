@@ -1,0 +1,69 @@
+namespace: consul
+
+stack:
+  defines: runnable
+  inherits: consul/base
+
+  metadata:
+    name: Consul Standalone Stack
+    description: |
+      Production-oriented standalone Consul server. Services stay private on the
+      Monk network by default, persistent state is stored on a Monk volume, and
+      no default passwords or bootstrap tokens are declared. Inheriting
+      production templates that enable ACLs should read the bootstrap token with
+      secret("consul-bootstrap-token") or another plain secret name.
+    tags: consul, service-discovery, service-mesh, standalone, production
+    website: https://www.consul.io
+    source: https://github.com/hashicorp/consul
+    publisher: monk.io
+    private: false
+
+  variables:
+    node-name:
+      type: string
+      env: CONSUL_NODE_NAME
+      value: consul-standalone
+      description: Consul node name used by the standalone stack.
+    data-volume-name:
+      type: string
+      value: consul-stack-data
+      description: Persistent Monk volume name used by the standalone stack.
+    http-host-port:
+      type: int
+      value: 18510
+      description: Reserved non-privileged host port value for the private standalone stack; publish-http remains false.
+
+stack-local:
+  defines: runnable
+  inherits: consul/stack
+
+  metadata:
+    name: Consul Standalone Local Stack
+    description: |
+      Local verification flavor for the standalone Consul stack. It publishes
+      the Consul HTTP API/UI on a non-privileged host port so external local
+      checks can verify the deployed workload.
+    tags: consul, service-discovery, service-mesh, standalone, local
+    website: https://www.consul.io
+    source: https://github.com/hashicorp/consul
+    publisher: monk.io
+    private: false
+
+  variables:
+    node-name:
+      type: string
+      env: CONSUL_NODE_NAME
+      value: consul-local
+      description: Consul node name used by the local standalone flavor.
+    data-volume-name:
+      type: string
+      value: consul-stack-local-data
+      description: Persistent Monk volume name used by the local standalone flavor.
+    publish-http:
+      type: bool
+      value: true
+      description: Enables the local published Consul HTTP API/UI endpoint for external verification.
+    http-host-port:
+      type: int
+      value: 18500
+      description: Non-privileged host port published for local Consul HTTP API/UI verification.

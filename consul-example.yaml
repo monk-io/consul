@@ -1,0 +1,36 @@
+namespace: consul
+
+component-example:
+  defines: runnable
+  inherits: consul/base
+
+  metadata:
+    name: Consul Component Example
+    description: |
+      Component example that directly inherits the reusable Consul base. Consul
+      is self-contained, so no concrete backing service is required; this
+      runnable proves the component can be instantiated and checked locally.
+    tags: consul, service-discovery, service-mesh, component, example, local
+    website: https://www.consul.io
+    source: https://github.com/hashicorp/consul
+    publisher: monk.io
+    private: false
+
+  variables:
+    node-name:
+      type: string
+      env: CONSUL_NODE_NAME
+      value: consul-component-example
+      description: Consul node name used by the component example.
+    data-volume-name:
+      type: string
+      value: consul-component-example-data
+      description: Persistent Monk volume path name used by the component example.
+    publish-http:
+      type: bool
+      value: true
+      description: Enables the local published Consul HTTP API/UI endpoint for component example verification.
+    http-host-port:
+      type: int
+      value: 18502
+      description: Non-privileged host port published for local component example verification.

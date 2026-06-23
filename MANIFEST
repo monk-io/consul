@@ -1,0 +1,5 @@
+LOAD consul.yaml
+LOAD consul-example.yaml
+LOAD consul-stack.yaml
+
+ENTRY consul/stack-local

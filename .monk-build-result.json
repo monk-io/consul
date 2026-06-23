@@ -1,0 +1,10 @@
+{
+  "outcome": "needs_help",
+  "templateType": "both",
+  "deployVerified": true,
+  "endpoint": "http://127.0.0.1:18500/v1/status/leader, http://127.0.0.1:18502/v1/status/leader",
+  "httpStatus": 200,
+  "question": "Please approve the pending Monk cleanup action in the local dashboard so the Consul workloads created during verification can be deleted/purged.",
+  "blockingReason": "",
+  "summary": "Generated MANIFEST, consul.yaml, consul-example.yaml, and consul-stack.yaml. Verified consul/stack-local deployed ready and returned HTTP 200 from /v1/status/leader on localhost:18500. Verified consul/stack deployed ready with private-only services as the production-oriented standalone stack. Verified consul/component-example deployed cleanly and returned HTTP 200 from /v1/status/leader on localhost:18502. An earlier transient consul/example process-group also returned HTTP 200 from localhost:18501/health but was replaced in the final templates. Final cleanup could not complete because Monk workload delete/purge requires dashboard approval and the approval timed out; no non-Monk container operations were used."
+}

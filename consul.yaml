@@ -1,0 +1,151 @@
+namespace: consul
+
+base:
+  defines: runnable
+
+  metadata:
+    name: Consul
+    description: |
+      Reusable HashiCorp Consul component for service discovery, key/value
+      configuration, health checks, and service mesh control-plane use. Consul
+      is self-contained and does not require an external database, queue, object
+      store, search engine, or model server package. Envoy can be added by
+      inheriting stacks that need full service mesh data-plane integration.
+    tags: consul, service-discovery, service-mesh, configuration, networking
+    website: https://www.consul.io
+    source: https://github.com/hashicorp/consul
+    publisher: monk.io
+    private: false
+
+  variables:
+    consul-image-tag:
+      type: string
+      value: latest
+      description: Public Consul Docker image tag to run.
+    datacenter:
+      type: string
+      env: CONSUL_DATACENTER
+      value: dc1
+      description: Consul datacenter name advertised by this server.
+    node-name:
+      type: string
+      env: CONSUL_NODE_NAME
+      value: consul-server
+      description: Consul node name used by the server agent.
+    log-level:
+      type: string
+      env: CONSUL_LOG_LEVEL
+      value: INFO
+      description: Consul agent log level.
+    http-port:
+      type: int
+      env: CONSUL_HTTP_PORT
+      value: 8500
+      description: Consul HTTP API and UI port inside the container.
+    dns-port:
+      type: int
+      value: 8600
+      description: Consul DNS listener port inside the container.
+    server-rpc-port:
+      type: int
+      value: 8300
+      description: Consul server RPC port inside the container.
+    serf-lan-port:
+      type: int
+      value: 8301
+      description: Consul Serf LAN gossip port inside the container.
+    serf-wan-port:
+      type: int
+      value: 8302
+      description: Consul Serf WAN gossip port inside the container.
+    grpc-port:
+      type: int
+      value: 8502
+      description: Consul gRPC/xDS port inside the container for mesh clients.
+    data-volume-name:
+      type: string
+      value: consul-data
+      description: Persistent Monk volume name for Consul server state.
+    publish-http:
+      type: bool
+      value: false
+      description: Whether to publish the Consul HTTP API/UI on the host. Keep false for production stacks unless an inheriting local flavor needs external verification.
+    http-host-port:
+      type: int
+      value: 18512
+      description: Non-privileged host port used when publish-http is enabled; inherited runnables may override to avoid local scheduler port conflicts.
+
+  containers:
+    consul:
+      image: hashicorp/consul
+      image-tag: <- $consul-image-tag
+      restart: unless-stopped
+      paths:
+        - <- `${volume-path}/${data-volume-name}:/consul/data`
+      bash: |
+        bind_addr="$(hostname -i | awk '{print $1}')"
+        exec consul agent \
+          -server \
+          -bootstrap-expect=1 \
+          -ui \
+          -client=0.0.0.0 \
+          -bind="$bind_addr" \
+          -data-dir=/consul/data \
+          -node="$CONSUL_NODE_NAME" \
+          -datacenter="$CONSUL_DATACENTER" \
+          -log-level="$CONSUL_LOG_LEVEL"
+
+  services:
+    http-api:
+      container: consul
+      port: <- $http-port
+      protocol: tcp
+      publish: <- $publish-http
+      host-port: <- $http-host-port
+      description: Consul HTTP API and UI endpoint for internal Monk connections.
+    dns-tcp:
+      container: consul
+      port: <- $dns-port
+      protocol: tcp
+      description: Consul DNS endpoint over TCP for internal Monk connections.
+    dns-udp:
+      container: consul
+      port: <- $dns-port
+      protocol: udp
+      description: Consul DNS endpoint over UDP for internal Monk connections.
+    server-rpc:
+      container: consul
+      port: <- $server-rpc-port
+      protocol: tcp
+      description: Consul server RPC endpoint used by Consul agents and servers.
+    serf-lan-tcp:
+      container: consul
+      port: <- $serf-lan-port
+      protocol: tcp
+      description: Consul Serf LAN gossip endpoint over TCP.
+    serf-lan-udp:
+      container: consul
+      port: <- $serf-lan-port
+      protocol: udp
+      description: Consul Serf LAN gossip endpoint over UDP.
+    serf-wan-tcp:
+      container: consul
+      port: <- $serf-wan-port
+      protocol: tcp
+      description: Consul Serf WAN gossip endpoint over TCP.
+    serf-wan-udp:
+      container: consul
+      port: <- $serf-wan-port
+      protocol: udp
+      description: Consul Serf WAN gossip endpoint over UDP.
+    grpc:
+      container: consul
+      port: <- $grpc-port
+      protocol: tcp
+      description: Consul gRPC/xDS endpoint for service mesh control-plane clients.
+
+  checks:
+    readiness:
+      code: exec("consul", "consul", "members") contains?("alive")
+      period: 5
+      attempts: 12
