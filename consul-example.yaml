@@ -22,10 +22,6 @@ component-example:
       env: CONSUL_NODE_NAME
       value: consul-component-example
       description: Consul node name used by the component example.
-    data-volume-name:
-      type: string
-      value: consul-component-example-data
-      description: Persistent Monk volume path name used by the component example.
     publish-http:
       type: bool
       value: true

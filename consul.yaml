@@ -62,10 +62,6 @@ base:
       type: int
       value: 8502
       description: Consul gRPC/xDS port inside the container for mesh clients.
-    data-volume-name:
-      type: string
-      value: consul-data
-      description: Persistent Monk volume name for Consul server state.
     publish-http:
       type: bool
       value: false
@@ -80,8 +76,9 @@ base:
       image: hashicorp/consul
       image-tag: <- $consul-image-tag
       restart: unless-stopped
-      paths:
-        - <- `${volume-path}/${data-volume-name}:/consul/data`
+      mounted-volumes:
+        consul-data:
+          path: /consul/data
       bash: |
         bind_addr="$(hostname -i | awk '{print $1}')"
         exec consul agent \
@@ -143,6 +140,10 @@ base:
       port: <- $grpc-port
       protocol: tcp
       description: Consul gRPC/xDS endpoint for service mesh control-plane clients.
+
+  volumes:
+    consul-data:
+      kind: local
 
   checks:
     readiness:

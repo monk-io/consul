@@ -24,10 +24,6 @@ stack:
       env: CONSUL_NODE_NAME
       value: consul-standalone
       description: Consul node name used by the standalone stack.
-    data-volume-name:
-      type: string
-      value: consul-stack-data
-      description: Persistent Monk volume name used by the standalone stack.
     http-host-port:
       type: int
       value: 18510
@@ -55,10 +51,6 @@ stack-local:
       env: CONSUL_NODE_NAME
       value: consul-local
       description: Consul node name used by the local standalone flavor.
-    data-volume-name:
-      type: string
-      value: consul-stack-local-data
-      description: Persistent Monk volume name used by the local standalone flavor.
     publish-http:
       type: bool
       value: true
